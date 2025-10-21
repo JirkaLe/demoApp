@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Stock Price</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            color: #1a1a1a;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        #price {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        #status {
+            margin-top: 1rem;
+            color: #555;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<h1>NASDAQ: AAPL</h1>
+<div id="price">Loading...</div>
+<div id="status"></div>
+<button id="refresh">Refresh</button>
+
+<script>
+    async function fetchPrice() {
+        const priceEl = document.getElementById('price');
+        const statusEl = document.getElementById('status');
+        priceEl.textContent = 'Loading...';
+        statusEl.textContent = '';
+
+        try {
+            const response = await fetch('/api/stocks/AAPL');
+            if (!response.ok) {
+                throw new Error('Request failed');
+            }
+            const data = await response.json();
+            const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: data.currency ?? 'USD'
+            });
+
+            priceEl.textContent = formatter.format(data.price);
+            const asOf = new Date(data.asOf);
+            statusEl.textContent = `As of ${asOf.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'})}`;
+        } catch (error) {
+            priceEl.textContent = 'Unavailable';
+            statusEl.textContent = 'Unable to load the stock price. Please try again.';
+        }
+    }
+
+    document.getElementById('refresh').addEventListener('click', fetchPrice);
+    fetchPrice();
+</script>
+</body>
+</html>
